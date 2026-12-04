@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:google_fonts/google_fonts.dart';
 import 'package:places/screens/places.dart';
@@ -28,7 +30,7 @@ final theme = ThemeData().copyWith(
 
 void main() {
   runApp(
-      const MyApp(),
+      ProviderScope(child: const MyApp()),
   );
 }
 
