@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:location/location.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:http/http.dart' as http;
+import 'package:places/models/place.dart';
 
 class LocationInput extends StatefulWidget {
   const LocationInput({super.key});
@@ -11,12 +15,10 @@ class LocationInput extends StatefulWidget {
 }
 
 class _LocationInputState extends State<LocationInput> {
-  Location? _pickedLocation;
+  PlaceLocation? _pickedLocation;
   var _isGettingLocation = false;
 
   void _getCurrentLocation() async {
-    
-    
     Location location = Location();
 
     bool serviceEnabled;
@@ -45,19 +47,33 @@ class _LocationInputState extends State<LocationInput> {
 
     locationData = await location.getLocation();
 
+    final lat = locationData.latitude;
+    final lon = locationData.longitude;
+
+    final url = Uri.parse('');
+
+    final response = await http.get(url);
+    final resData = json.decode(response.body);
+    final address = resData['results'][0]['formatted_address'];
+
     setState(() {
-      _isGettingLocation = true;
+      _pickedLocation = PlaceLocation(
+        latitude: lat,
+        longitude: lon,
+        address: address,
+      );
+      _isGettingLocation = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     Widget previewContent = Text(
-            'No location chosen',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyLarge!
-                .copyWith(color: Theme.of(context).colorScheme.onSurface),
-          );
+      'No location chosen',
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodyLarge!
+          .copyWith(color: Theme.of(context).colorScheme.onSurface),
+    );
 
     if (_isGettingLocation) {
       previewContent = const CircularProgressIndicator();
@@ -75,7 +91,7 @@ class _LocationInputState extends State<LocationInput> {
               color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
             ),
           ),
-          child: previewContent
+          child: previewContent,
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
