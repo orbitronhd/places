@@ -4,11 +4,28 @@ import 'package:places/providers/user_places.dart';
 import 'package:places/screens/add_places.dart';
 import 'package:places/widgets/places_list.dart';
 
-class PlacesScreen extends ConsumerWidget{
+class PlacesScreen extends ConsumerStatefulWidget{
   const PlacesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ConsumerStatefulWidget> createState() {
+    return _PlaceScreenState();
+  }
+}
+
+
+class _PlaceScreenState extends ConsumerState<PlacesScreen> { 
+  
+  late Future<void> _placeFuture;
+  
+  @override
+  void initState() {
+    super.initState();
+    _placeFuture = ref.read(userPlacesProvider.notifier).loadPlaces();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final userPlaces = ref.watch(userPlacesProvider);
 
     return Scaffold(
@@ -27,7 +44,7 @@ class PlacesScreen extends ConsumerWidget{
       ),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: PlacesList(places: userPlaces),
+        child: FutureBuilder(future: _placeFuture, builder: (context, snapshot) => snapshot.connectionState == ConnectionState.waiting ? const Center(child: CircularProgressIndicator(),) : PlacesList(places: userPlaces),)
       ),
     );
   }
