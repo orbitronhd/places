@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:places/models/place.dart';
 import 'package:places/providers/user_places.dart';
 import 'package:places/widgets/image_input.dart';
 import 'package:places/widgets/location_input.dart';
@@ -18,6 +19,7 @@ class AddPlaceScreen extends ConsumerStatefulWidget {
 class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
   final _titleController = TextEditingController();
   File? _selectedImage;
+  PlaceLocation? _selectedLocation;
 
   void _savePlace() {
     final enteredText = _titleController.text;
@@ -26,7 +28,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
       return;
     }
 
-    ref.read(userPlacesProvider.notifier).addPlace(enteredText, _selectedImage!);
+    ref.read(userPlacesProvider.notifier).addPlace(enteredText, _selectedImage!, _selectedLocation!);
 
     Navigator.of(context).pop();
   }
@@ -56,7 +58,9 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
             },),
             const SizedBox(height: 16),
 
-            LocationInput(),
+            LocationInput(onSelectLocation: (location) {
+              _selectedLocation = location;
+            },),
 
             const SizedBox(height: 16),
             ElevatedButton.icon(
